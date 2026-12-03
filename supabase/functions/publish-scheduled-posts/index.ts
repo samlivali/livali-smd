@@ -119,13 +119,27 @@ Deno.serve(async (req) => {
       const ok = graphRes.ok;
       const checkedAt = new Date().toISOString();
       const newStatuses = ok ? ["posted"] : ["missed"];
+      const graphJson = ok ? await graphRes.json().catch(() => ({})) : null;
+      // /photos returns {id, post_id}; /feed returns {id} directly. Prefer
+      // post_id when present so this matches the "{page_id}_{post_id}"
+      // shape GET /{page-id}/posts uses, for sync-platform-activity to
+      // later match this against discovered platform_posts.
+      const platformPostId = graphJson
+        ? (graphJson.post_id || graphJson.id || null)
+        : null;
+
+      const patchBody: Record<string, unknown> = {
+        statuses: newStatuses,
+        checked_at: checkedAt,
+      };
+      if (platformPostId) patchBody.platform_post_id = platformPostId;
 
       const patchRes = await fetch(
         `${supabaseUrl}/rest/v1/posts?id=eq.${encodeURIComponent(post.id)}`,
         {
           method: "PATCH",
           headers: dbHeaders,
-          body: JSON.stringify({ statuses: newStatuses, checked_at: checkedAt }),
+          body: JSON.stringify(patchBody),
         },
       );
 
