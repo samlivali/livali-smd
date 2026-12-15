@@ -164,6 +164,14 @@
         <div class="hr"></div>
       </div>
 
+      <sc-if value="{{ shareNoticeVisible }}" hint-placeholder-val="{{ false }}">
+        <div class="card elev-sm no-print" style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);max-width:900px;">
+          <i class="ph ph-info" style="font-size:20px;color:var(--color-accent);flex:none;"></i>
+          <div style="flex:1;font-size:13px;">{{ shareNoticeText }}</div>
+          <button class="btn btn-icon btn-ghost" aria-label="Dismiss" onClick="{{ dismissShareNotice }}"><i class="ph ph-x"></i></button>
+        </div>
+      </sc-if>
+
       <sc-if value="{{ needsClientSetup }}" hint-placeholder-val="{{ false }}">
         <div class="card elev-sm" style="max-width:480px;gap:var(--space-3);">
           <h3 style="margin:0;">Add your first client</h3>
@@ -632,7 +640,10 @@
         </div>
         <div class="dialog-actions">
           <sc-if value="{{ isEditingExisting }}" hint-placeholder-val="{{ false }}">
-            <button class="btn btn-secondary" style="margin-right:auto;" onClick="{{ deleteDraft }}"><i class="ph ph-trash"></i>Delete</button>
+            <div style="display:flex;gap:var(--space-2);margin-right:auto;flex-wrap:wrap;">
+              <button class="btn btn-secondary" onClick="{{ deleteDraft }}"><i class="ph ph-trash"></i>Delete</button>
+              <button class="btn btn-secondary" onClick="{{ editPostOnShare }}"><i class="ph {{ shareButtonIcon }}"></i>{{ shareButtonLabel }}</button>
+            </div>
           </sc-if>
           <button class="btn btn-secondary" onClick="{{ closeModal }}">Cancel</button>
           <button class="btn btn-primary" onClick="{{ saveDraft }}" disabled="{{ saveDisabled }}">Save</button>
@@ -703,9 +714,12 @@
           </sc-if>
         </div>
         <div class="dialog-actions">
-          <sc-if value="{{ viewPostCanRequestChanges }}" hint-placeholder-val="{{ false }}">
-            <button class="btn btn-secondary" style="margin-right:auto;" onClick="{{ viewPostOnRequestChanges }}">Request changes</button>
-          </sc-if>
+          <div style="display:flex;gap:var(--space-2);margin-right:auto;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onClick="{{ viewPostOnShare }}"><i class="ph {{ shareButtonIcon }}"></i>{{ shareButtonLabel }}</button>
+            <sc-if value="{{ viewPostCanRequestChanges }}" hint-placeholder-val="{{ false }}">
+              <button class="btn btn-secondary" onClick="{{ viewPostOnRequestChanges }}">Request changes</button>
+            </sc-if>
+          </div>
           <button class="btn btn-secondary" onClick="{{ closeView }}">Close</button>
           <sc-if value="{{ viewPostCanApprove }}" hint-placeholder-val="{{ false }}">
             <button class="btn btn-primary" onClick="{{ viewPostOnApprove }}">Approve</button>
@@ -896,6 +910,9 @@ class Component extends DCLogic {
     socialAccounts: [],
     metaConnectBanner: null,
     disconnectingPlatform: null,
+    pendingPostId: null,
+    shareNotice: null,
+    shareCopied: false,
     newClientName: '',
     newClientUsername: '',
     newClientPassword: '',
@@ -990,6 +1007,10 @@ class Component extends DCLogic {
   componentDidMount() {
     this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const params = new URLSearchParams(window.location.search);
+    // A shared post link (?post=<id>): remembered across the login screen, then
+    // opened by applyPendingPost() once the data has loaded.
+    const sharedPostId = params.get('post');
+    if (sharedPostId) this.setState({ pendingPostId: sharedPostId });
     const metaConnect = params.get('meta_connect');
     if (metaConnect) {
       this.setState({
@@ -1012,6 +1033,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     clearInterval(this.mediaExpiryInterval);
     clearTimeout(this.strategySaveTimer);
+    clearTimeout(this.shareCopiedTimer);
   }
 
   expireMediaTick = () => {
@@ -1064,6 +1086,7 @@ class Component extends DCLogic {
         syncError: '',
         lastSyncedAt: new Date().toISOString(),
       });
+      this.applyPendingPost(expiredPosts);
     } catch (e) {
       this.setState({
         syncStatus: 'error',
@@ -1163,6 +1186,59 @@ class Component extends DCLogic {
     }
   };
   dismissMetaConnectBanner = () => this.setState({ metaConnectBanner: null });
+  dismissShareNotice = () => this.setState({ shareNotice: null });
+  shareUrl(postId) {
+    return window.location.origin + window.location.pathname + '?post=' + encodeURIComponent(postId);
+  }
+  copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // Fallback for browsers/contexts where the async clipboard API is blocked.
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+  };
+  sharePost = async (postId) => {
+    const url = this.shareUrl(postId);
+    const ok = await this.copyText(url);
+    if (!ok) {
+      // Last resort: let the person copy it by hand.
+      window.prompt('Copy this link to share the post:', url);
+      return;
+    }
+    this.setState({ shareCopied: true });
+    clearTimeout(this.shareCopiedTimer);
+    this.shareCopiedTimer = setTimeout(() => this.setState({ shareCopied: false }), 2000);
+  };
+  applyPendingPost = (posts) => {
+    const id = this.state.pendingPostId;
+    if (!id) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('post');
+    window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    const post = posts.find(p => p.id === id);
+    if (!post) {
+      this.setState({ pendingPostId: null, shareNotice: "That post isn't available. It may have been deleted, or it may belong to a different client." });
+      return;
+    }
+    this.setState({ pendingPostId: null, viewPostId: null, lightboxOpen: false });
+    if (this.isAdmin || this.isEditor) {
+      this.setState({ adminViewClientId: post.clientId });
+      this.openEdit(post);
+    } else {
+      this.openView(post);
+    }
+  };
 
   openNew = (dateISO) => {
     if (!this.isAdmin && !this.isEditor) return;
@@ -1708,6 +1784,13 @@ class Component extends DCLogic {
       viewPostClientNote: viewPost ? viewPost.clientNote : '',
       viewPostCanApprove: viewPost ? viewPost.canApprove : false,
       viewPostCanRequestChanges: viewPost ? viewPost.canRequestChanges : false,
+      shareButtonLabel: this.state.shareCopied ? 'Link copied' : 'Share link',
+      shareButtonIcon: this.state.shareCopied ? 'ph-check' : 'ph-link',
+      viewPostOnShare: viewPost ? (() => this.sharePost(viewPost.id)) : undefined,
+      editPostOnShare: (modal && modal.editingId) ? (() => this.sharePost(modal.editingId)) : undefined,
+      shareNoticeVisible: !!this.state.shareNotice,
+      shareNoticeText: this.state.shareNotice || '',
+      dismissShareNotice: this.dismissShareNotice,
       viewPostOnApprove: viewPost ? (() => { this.approvePost(viewPost.id); this.closeView(); }) : undefined,
       viewPostOnRequestChanges: viewPost ? (() => { this.closeView(); this.openChangeRequest(viewPost.id); }) : undefined,
       syncStatusLabel,
