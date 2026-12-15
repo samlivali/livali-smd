@@ -165,7 +165,7 @@
       </div>
 
       <sc-if value="{{ shareNoticeVisible }}" hint-placeholder-val="{{ false }}">
-        <div class="card elev-sm no-print" style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);max-width:900px;">
+        <div class="card elev-sm no-print" style="display:flex;flex-direction:row;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);max-width:900px;">
           <i class="ph ph-info" style="font-size:20px;color:var(--color-accent);flex:none;"></i>
           <div style="flex:1;font-size:13px;">{{ shareNoticeText }}</div>
           <button class="btn btn-icon btn-ghost" aria-label="Dismiss" onClick="{{ dismissShareNotice }}"><i class="ph ph-x"></i></button>
@@ -443,7 +443,7 @@
       <sc-if value="{{ isSocialAccounts }}" hint-placeholder-val="{{ false }}">
         <div style="max-width:900px;display:flex;flex-direction:column;gap:var(--space-4);">
           <sc-if value="{{ metaConnectBannerVisible }}" hint-placeholder-val="{{ false }}">
-            <div class="card elev-sm no-print" style="display:flex;align-items:center;gap:var(--space-3);">
+            <div class="card elev-sm no-print" style="display:flex;flex-direction:row;align-items:center;gap:var(--space-3);">
               <i class="ph {{ metaConnectBannerIsError ? 'ph-warning-circle' : 'ph-check-circle' }}" style="font-size:20px;color:var(--color-accent);flex:none;"></i>
               <div style="flex:1;font-size:13px;">{{ metaConnectBannerText }}</div>
               <button class="btn btn-icon btn-ghost" aria-label="Dismiss" onClick="{{ dismissMetaConnectBanner }}"><i class="ph ph-x"></i></button>
