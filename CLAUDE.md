@@ -62,6 +62,10 @@ Login: `usernameToEmail(u)` maps a typed username to the synthetic email, then `
 - **Media**: base64 data URLs (`mediaDataUrl`/`media_data_url`), 5MB client-side cap, auto-expires 48h after a post's `checkedAt` goes to `posted` (`expireMedia()`, runs on load + a 30-min interval; the frontend now PATCHes only the affected row(s), computed *before* calling `setState` to avoid comparing against already-updated state).
 - **Field name mapping**: the frontend keeps the original camelCase shape (`clientId`, `mediaDataUrl`, `checkedAt`, ...) in its own state for minimal template/render changes, converting to/from the table's snake_case columns (`client_id`, `media_data_url`, `checked_at`, ...) via `rowToPost()`/`postToRow()` helpers at the load/save boundary.
 
+## Share link for a post
+
+The post view dialog (client, or anyone viewing) and the editor dialog (admin/editor, existing posts only) have a **Share link** button that copies `<site>?post=<post id>`. `componentDidMount` stashes the id in `pendingPostId` (it survives the login screen, since sign-in doesn't reload the page); `loadAllData()` then calls `applyPendingPost(posts)`, which strips `?post=` from the URL and opens the post — the view dialog for a client, the editor (with that post's client selected) for admin/editor, same as clicking the post. A missing id, or a post RLS hides (another client's), shows a dismissible notice instead. The link grants no access by itself: you still have to log in, and RLS decides what you can see.
+
 ## Known gotchas (don't rediscover these)
 
 1. **Auth hook pitfalls** — see the three sharp edges in the Supabase section above (claim naming, SECURITY DEFINER, row-null asymmetry + jsonb_set null propagation).
@@ -73,6 +77,8 @@ Login: `usernameToEmail(u)` maps a typed username to the synthetic email, then `
 7. **GitHub Pages can silently stop auto-deploying** — happened for two consecutive pushes (confirmed via the Actions API: zero build runs queued, not just slow). Fix: Settings → Pages → re-click Save on the existing "Deploy from a branch" source (no actual change needed) to force a fresh trigger. Check this if a push doesn't show up live after a couple of minutes.
 8. **Meta permission availability is tied to configured "Use Cases", not just the Login Configuration's checkboxes** — `pages_manage_posts` never appeared as selectable *anywhere* (not in Standard or Advanced Access) until a Facebook Page use case ("Manage everything on your Page") was added under the app's **Use Cases** page. If a permission won't show up no matter what's checked in a Login Configuration, check Use Cases first.
 9. **Testing REST calls from Bash**: `require('/c/Users/...')` inside a `node -e` script does **not** get Git-Bash's POSIX-path translation (that only applies to actual argv tokens) — pass file paths as `process.argv[1]` and read with `fs.readFileSync(process.argv[1])`, not embedded in the script string.
+10. **`.card` is `flex-direction: column`** in the design system, so a `.card` given only `display:flex` stacks its children vertically. Add `flex-direction:row` explicitly for a horizontal banner (this bit both the connect banner and the shared-post notice).
+11. **Testing right after a deploy can load a stale page**: GitHub Pages serves with `max-age=600`, so the browser may show the old build even after `curl` sees the new one. Force it with `fetch('<exact url>', {cache:'reload'})` in the page, then navigate again.
 
 ## Testing discipline
 
