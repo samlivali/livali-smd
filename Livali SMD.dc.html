@@ -205,6 +205,9 @@
                     <sc-if value="{{ p.hasMedia }}" hint-placeholder-val="{{ false }}">
                       <sc-if value="{{ p.mediaIsImage }}" hint-placeholder-val="{{ true }}">
                         <img src="{{ p.mediaDataUrl }}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:var(--radius-sm);flex:none;"/>
+                        <sc-if value="{{ p.hasMoreMedia }}" hint-placeholder-val="{{ false }}">
+                          <span title="{{ p.moreMediaTitle }}" style="font-size:11px;color:var(--color-neutral-600);flex:none;margin-left:-6px;">{{ p.moreMediaLabel }}</span>
+                        </sc-if>
                       </sc-if>
                       <sc-if value="{{ p.mediaIsVideo }}" hint-placeholder-val="{{ false }}">
                         <div style="width:36px;height:36px;border-radius:var(--radius-sm);background:var(--color-neutral-800);display:flex;align-items:center;justify-content:center;flex:none;"><i class="ph ph-play-fill" style="color:#fff;font-size:14px;"></i></div>
@@ -295,7 +298,12 @@
                     <div style="font-size:13px;margin:2px 0 4px;">{{ post.title }}</div>
                     <sc-if value="{{ post.hasMedia }}" hint-placeholder-val="{{ false }}">
                       <sc-if value="{{ post.mediaIsImage }}" hint-placeholder-val="{{ true }}">
-                        <img src="{{ post.mediaDataUrl }}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:4px;"/>
+                        <div style="position:relative;">
+                          <img src="{{ post.mediaDataUrl }}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:4px;display:block;"/>
+                          <sc-if value="{{ post.hasMoreMedia }}" hint-placeholder-val="{{ false }}">
+                            <span title="{{ post.moreMediaTitle }}" style="position:absolute;right:4px;bottom:8px;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;">{{ post.moreMediaLabel }}</span>
+                          </sc-if>
+                        </div>
                       </sc-if>
                       <sc-if value="{{ post.mediaIsVideo }}" hint-placeholder-val="{{ false }}">
                         <video src="{{ post.mediaDataUrl }}" style="width:100%;max-height:70px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:4px;" muted></video>
@@ -359,6 +367,9 @@
                         <sc-if value="{{ p.hasMedia }}" hint-placeholder-val="{{ false }}">
                           <sc-if value="{{ p.mediaIsImage }}" hint-placeholder-val="{{ true }}">
                             <img src="{{ p.mediaDataUrl }}" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:var(--radius-sm);flex:none;"/>
+                            <sc-if value="{{ p.hasMoreMedia }}" hint-placeholder-val="{{ false }}">
+                              <span title="{{ p.moreMediaTitle }}" style="font-size:11px;color:var(--color-neutral-600);flex:none;margin-left:-4px;">{{ p.moreMediaLabel }}</span>
+                            </sc-if>
                           </sc-if>
                           <sc-if value="{{ p.mediaIsVideo }}" hint-placeholder-val="{{ false }}">
                             <i class="ph ph-play-circle" style="font-size:20px;color:var(--color-neutral-500);flex:none;"></i>
@@ -599,23 +610,28 @@
             <textarea class="input" rows="4" value="{{ draftCaption }}" onChange="{{ onDraftCaptionChange }}" placeholder="Write the full caption for this post..."></textarea>
           </div>
           <div class="field">
-            <label>Media (image or video)</label>
+            <label>Media — images or videos, up to 10 files</label>
             <sc-if value="{{ draftMediaExpiredNote }}" hint-placeholder-val="{{ false }}">
-              <div style="font-size:12px;color:var(--color-neutral-600);margin-bottom:6px;display:flex;align-items:center;gap:4px;"><i class="ph ph-clock-countdown"></i>The original file was automatically removed 48 hours after this post went live. Upload a new one if you need it here.</div>
+              <div style="font-size:12px;color:var(--color-neutral-600);margin-bottom:6px;display:flex;align-items:center;gap:4px;"><i class="ph ph-clock-countdown"></i>The original files were automatically removed 48 hours after this post went live. Upload new ones if you need them here.</div>
             </sc-if>
             <sc-if value="{{ hasDraftMedia }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                <sc-if value="{{ draftMediaIsImage }}" hint-placeholder-val="{{ true }}">
-                  <img src="{{ draftMediaDataUrl }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--color-divider);flex:none;"/>
-                </sc-if>
-                <sc-if value="{{ draftMediaIsVideo }}" hint-placeholder-val="{{ false }}">
-                  <video src="{{ draftMediaDataUrl }}" style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--color-divider);flex:none;" muted></video>
-                </sc-if>
-                <div style="flex:1;min-width:0;font-size:12px;color:var(--color-neutral-600);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ draftMediaName }}</div>
-                <button class="btn btn-secondary" onClick="{{ removeDraftMedia }}">Remove</button>
+              <div style="font-size:11px;color:var(--color-neutral-500);margin-bottom:4px;">{{ draftMediaCountLabel }}</div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+                <sc-for list="{{ draftMediaItems }}" as="it" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <sc-if value="{{ it.isImage }}" hint-placeholder-val="{{ true }}">
+                      <img src="{{ it.dataUrl }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--color-divider);flex:none;"/>
+                    </sc-if>
+                    <sc-if value="{{ it.isVideo }}" hint-placeholder-val="{{ false }}">
+                      <video src="{{ it.dataUrl }}" style="width:56px;height:56px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--color-divider);flex:none;" muted></video>
+                    </sc-if>
+                    <div style="flex:1;min-width:0;font-size:12px;color:var(--color-neutral-600);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ it.name }}</div>
+                    <button class="btn btn-secondary" onClick="{{ it.onRemove }}">Remove</button>
+                  </div>
+                </sc-for>
               </div>
             </sc-if>
-            <input class="input" type="file" accept="image/*,video/*" onChange="{{ onDraftMediaChange }}"/>
+            <input class="input" type="file" accept="image/*,video/*" multiple onChange="{{ onDraftMediaChange }}"/>
             <sc-if value="{{ modalMediaError }}" hint-placeholder-val="{{ false }}">
               <div style="font-size:12px;color:var(--color-accent);margin-top:4px;">{{ modalMediaError }}</div>
             </sc-if>
@@ -637,6 +653,14 @@
               </sc-for>
             </div>
           </div>
+          <sc-if value="{{ editPostHasResults }}" hint-placeholder-val="{{ false }}">
+            <div class="field">
+              <label>Publishing results</label>
+              <sc-for list="{{ editPostResults }}" as="r" hint-placeholder-count="2">
+                <div style="font-size:13px;display:flex;gap:6px;align-items:flex-start;"><i class="ph {{ r.icon }}" style="flex:none;margin-top:2px;color:var(--color-accent);"></i><span><strong>{{ r.label }}</strong> — {{ r.text }}</span></div>
+              </sc-for>
+            </div>
+          </sc-if>
         </div>
         <div class="dialog-actions">
           <sc-if value="{{ isEditingExisting }}" hint-placeholder-val="{{ false }}">
@@ -691,7 +715,24 @@
                 <video src="{{ viewPostMediaDataUrl }}" controls style="width:100%;max-height:280px;border-radius:var(--radius-md);"></video>
               </sc-if>
               <button class="btn btn-secondary" onClick="{{ openLightbox }}" title="View fullscreen" style="position:absolute;top:8px;right:8px;padding:4px 8px;font-size:12px;line-height:1;"><i class="ph ph-arrows-out"></i></button>
+              <sc-if value="{{ viewPostHasManyMedia }}" hint-placeholder-val="{{ false }}">
+                <span style="position:absolute;left:8px;bottom:8px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,0.6);color:#fff;font-size:11px;">{{ viewPostMediaCountLabel }}</span>
+              </sc-if>
             </div>
+            <sc-if value="{{ viewPostHasManyMedia }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <sc-for list="{{ viewPostMediaThumbs }}" as="t" hint-placeholder-count="3">
+                  <div onClick="{{ t.onPick }}" style="{{ t.borderStyle }}border-radius:var(--radius-sm);cursor:pointer;line-height:0;overflow:hidden;">
+                    <sc-if value="{{ t.isImage }}" hint-placeholder-val="{{ true }}">
+                      <img src="{{ t.dataUrl }}" alt="" style="width:52px;height:52px;object-fit:cover;"/>
+                    </sc-if>
+                    <sc-if value="{{ t.isVideo }}" hint-placeholder-val="{{ false }}">
+                      <div style="width:52px;height:52px;background:var(--color-neutral-800);display:flex;align-items:center;justify-content:center;"><i class="ph ph-play-fill" style="color:#fff;font-size:16px;"></i></div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
             <div>
               <a href="{{ viewPostMediaDataUrl }}" download="{{ viewPostMediaName }}" class="btn btn-secondary" style="font-size:12px;padding:6px 10px;display:inline-flex;align-items:center;gap:4px;text-decoration:none;"><i class="ph ph-download-simple"></i>Download</a>
             </div>
@@ -711,6 +752,14 @@
           </div>
           <sc-if value="{{ viewPostHasClientNote }}" hint-placeholder-val="{{ false }}">
             <div style="font-size:12px;color:var(--color-accent);display:flex;gap:4px;align-items:flex-start;"><i class="ph ph-chat-centered-text" style="flex:none;margin-top:1px;"></i><span>{{ viewPostClientNote }}</span></div>
+          </sc-if>
+          <sc-if value="{{ viewPostHasResults }}" hint-placeholder-val="{{ false }}">
+            <div class="field" style="margin:0;">
+              <label>Publishing results</label>
+              <sc-for list="{{ viewPostResults }}" as="r" hint-placeholder-count="2">
+                <div style="font-size:13px;display:flex;gap:6px;align-items:flex-start;"><i class="ph {{ r.icon }}" style="flex:none;margin-top:2px;color:var(--color-accent);"></i><span><strong>{{ r.label }}</strong> — {{ r.text }}</span></div>
+              </sc-for>
+            </div>
           </sc-if>
         </div>
         <div class="dialog-actions">
@@ -734,6 +783,13 @@
             </sc-if>
             <sc-if value="{{ viewPostMediaIsVideo }}" hint-placeholder-val="{{ false }}">
               <video src="{{ viewPostMediaDataUrl }}" controls autoplay style="max-width:94vw;max-height:80vh;border-radius:var(--radius-md);"></video>
+            </sc-if>
+            <sc-if value="{{ viewPostHasManyMedia }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;gap:var(--space-3);color:#fff;font-size:13px;">
+                <button class="btn btn-secondary" onClick="{{ prevViewMedia }}" title="Previous"><i class="ph ph-caret-left"></i></button>
+                <span>{{ viewPostMediaCountLabel }}</span>
+                <button class="btn btn-secondary" onClick="{{ nextViewMedia }}" title="Next"><i class="ph ph-caret-right"></i></button>
+              </div>
             </sc-if>
             <div style="display:flex;gap:var(--space-2);">
               <a href="{{ viewPostMediaDataUrl }}" download="{{ viewPostMediaName }}" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;"><i class="ph ph-download-simple"></i>Download</a>
@@ -805,6 +861,29 @@ const WEEKDAY_LABELS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const SUPABASE_URL = 'https://adccekhhqeprxbwcentk.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkY2Nla2hocWVwcnhid2NlbnRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ3ODU4OTMsImV4cCI6MjEwMDM2MTg5M30.aWcXhe8B_8ffIl_tTkFZCN6Itvu08Od6TkwSMDgL-ro';
 const MEDIA_EXPIRY_MS = 48 * 60 * 60 * 1000;
+const MEDIA_MAX_FILES = 10;                       // Instagram carousels top out at 10
+const MEDIA_MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MEDIA_MAX_TOTAL_BYTES = 15 * 1024 * 1024;   // keeps one post row + the publisher's memory sane
+
+// A post's attachments as one list. The first lives in the legacy single-media
+// fields (so the publisher, expiry and thumbnails keep working); the rest in mediaExtra.
+function mediaList(p) {
+  if (!p) return [];
+  const first = p.mediaDataUrl ? [{ dataUrl: p.mediaDataUrl, type: p.mediaType || 'image', name: p.mediaName || '' }] : [];
+  return first.concat(Array.isArray(p.mediaExtra) ? p.mediaExtra : []);
+}
+// Inverse of mediaList(): split a list back into the legacy fields + mediaExtra.
+function withMediaFields(m, list) {
+  const first = list[0] || null;
+  return {
+    ...m,
+    mediaDataUrl: first ? first.dataUrl : null,
+    mediaType: first ? first.type : null,
+    mediaName: first ? first.name : null,
+    mediaExtra: list.slice(1),
+  };
+}
+const dataUrlBytes = (u) => Math.floor(((u || '').length - (u || '').indexOf(',') - 1) * 3 / 4);
 
 function expireMedia(posts) {
   const now = Date.now();
@@ -812,7 +891,7 @@ function expireMedia(posts) {
   const next = posts.map(p => {
     if (p.mediaDataUrl && postStatuses(p).includes('posted') && p.checkedAt && (now - new Date(p.checkedAt).getTime() > MEDIA_EXPIRY_MS)) {
       changed = true;
-      return { ...p, mediaDataUrl: null, mediaType: null, mediaName: null, mediaExpired: true };
+      return { ...p, mediaDataUrl: null, mediaType: null, mediaName: null, mediaExtra: [], mediaExpired: true };
     }
     return p;
   });
@@ -850,6 +929,57 @@ function transitionStatuses(current, addId, removeIds) {
   if (!next.includes(addId)) next.push(addId);
   return next;
 }
+// Instagram's API accepts only JPEG, 320-1440px wide, aspect ratio 4:5 to 1.91:1,
+// <= 8MB, caption <= 2200 chars. Checked/converted at save time so a post that
+// can't publish is caught while the person is still looking at it, not at 9am.
+const IG_CAPTION_MAX = 2200;
+const IG_MAX_BYTES = 8 * 1024 * 1024;
+function loadImageEl(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not read that image.'));
+    img.src = dataUrl;
+  });
+}
+async function prepareInstagramImage(dataUrl) {
+  const img = await loadImageEl(dataUrl);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const ratio = w / h;
+  if (ratio < 0.8 - 0.005 || ratio > 1.91 + 0.005) {
+    throw new Error('Instagram only accepts images between 4:5 (portrait) and 1.91:1 (landscape). This one is ' + w + '×' + h + ' — please crop it to fit and upload it again.');
+  }
+  if (w < 320) throw new Error('Instagram needs images at least 320px wide. This one is ' + w + 'px.');
+  let out = dataUrl;
+  if (!dataUrl.startsWith('data:image/jpeg') || w > 1440) {
+    const scale = w > 1440 ? 1440 / w : 1;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; // JPEG has no transparency
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    out = canvas.toDataURL('image/jpeg', 0.9);
+  }
+  if (Math.round((out.length - out.indexOf(',') - 1) * 0.75) > IG_MAX_BYTES) {
+    throw new Error('That image is over Instagram\'s 8MB limit even after conversion.');
+  }
+  return out;
+}
+function platformResultRows(p) {
+  const res = (p && p.platformResults) || {};
+  return Object.keys(res).map(id => {
+    const meta = PLATFORM_META[id] || { label: id, icon: 'ph-globe' };
+    const r = res[id] || {};
+    return {
+      key: id,
+      label: meta.label,
+      icon: r.ok ? 'ph-check-circle' : 'ph-warning-circle',
+      text: r.ok ? 'Posted' : ('Failed — ' + (r.error || 'unknown error')),
+    };
+  });
+}
 const EMAIL_DOMAIN = 'livali-internal.invalid';
 function usernameToEmail(u) { return u.trim().toLowerCase() + '@' + EMAIL_DOMAIN; }
 function rowToPost(row) {
@@ -864,12 +994,15 @@ function rowToPost(row) {
     mediaDataUrl: row.media_data_url || null,
     mediaType: row.media_type || null,
     mediaName: row.media_name || null,
+    mediaExtra: Array.isArray(row.media_extra) ? row.media_extra : [],
     mediaExpired: !!row.media_expired,
     pillar: row.pillar || '',
     assignee: row.assignee || '',
     statuses: row.statuses,
     clientNote: row.client_note || '',
     checkedAt: row.checked_at,
+    // Written only by the publisher; postToRow() deliberately never sends it back.
+    platformResults: row.platform_results || {},
   };
 }
 function postToRow(clientId, m) {
@@ -883,6 +1016,7 @@ function postToRow(clientId, m) {
     media_data_url: m.mediaDataUrl || null,
     media_type: m.mediaType || null,
     media_name: m.mediaName || null,
+    media_extra: m.mediaExtra || [],
     media_expired: !!m.mediaExpired,
     pillar: m.pillar || '',
     assignee: m.assignee || '',
@@ -905,6 +1039,7 @@ class Component extends DCLogic {
     changeRequestModal: null,
     viewPostId: null,
     lightboxOpen: false,
+    viewMediaIdx: 0,
     checkingId: null,
     strategyNotes: {},
     socialAccounts: [],
@@ -1042,7 +1177,7 @@ class Component extends DCLogic {
     const newlyExpired = posts.filter((p, i) => this.state.posts[i] && this.state.posts[i].mediaDataUrl && !p.mediaDataUrl);
     this.setState({ posts });
     newlyExpired.forEach(p => {
-      this.sb.from('posts').update({ media_data_url: null, media_type: null, media_name: null, media_expired: true }).eq('id', p.id);
+      this.sb.from('posts').update({ media_data_url: null, media_type: null, media_name: null, media_extra: [], media_expired: true }).eq('id', p.id);
     });
   };
 
@@ -1231,7 +1366,7 @@ class Component extends DCLogic {
       this.setState({ pendingPostId: null, shareNotice: "That post isn't available. It may have been deleted, or it may belong to a different client." });
       return;
     }
-    this.setState({ pendingPostId: null, viewPostId: null, lightboxOpen: false });
+    this.setState({ pendingPostId: null, viewPostId: null, lightboxOpen: false, viewMediaIdx: 0 });
     if (this.isAdmin || this.isEditor) {
       this.setState({ adminViewClientId: post.clientId });
       this.openEdit(post);
@@ -1245,14 +1380,14 @@ class Component extends DCLogic {
     if (!this.effectiveClientId) return;
     const d = typeof dateISO === 'string' ? dateISO : toISO(this.state.viewDate);
     this.setState({
-      modal: { editingId: null, clientId: this.effectiveClientId, platforms: ['facebook'], date: d, time: '09:00', title: '', caption: '', mediaDataUrl: null, mediaType: null, mediaName: null, pillar: '', assignee: '', statuses: ['needs-approval'] },
+      modal: { editingId: null, clientId: this.effectiveClientId, platforms: ['facebook'], date: d, time: '09:00', title: '', caption: '', media: [], pillar: '', assignee: '', statuses: ['needs-approval'] },
       modalMediaError: '',
     });
   };
   openEdit = (post) => {
     if (!this.isAdmin && !this.isEditor) return;
     this.setState({
-      modal: { editingId: post.id, clientId: post.clientId, platforms: postPlatforms(post), date: post.date, time: post.time, title: post.title, caption: post.caption || '', mediaDataUrl: post.mediaDataUrl || null, mediaType: post.mediaType || null, mediaName: post.mediaName || null, mediaExpired: !!post.mediaExpired, pillar: post.pillar || '', assignee: post.assignee || '', statuses: postStatuses(post) },
+      modal: { editingId: post.id, clientId: post.clientId, platforms: postPlatforms(post), date: post.date, time: post.time, title: post.title, caption: post.caption || '', media: mediaList(post), mediaExpired: !!post.mediaExpired, pillar: post.pillar || '', assignee: post.assignee || '', statuses: postStatuses(post) },
       modalMediaError: '',
     });
   };
@@ -1269,27 +1404,69 @@ class Component extends DCLogic {
     return { modal: { ...s.modal, statuses: next } };
   });
   onDraftCaptionChange = (e) => this.setDraftField('caption', e.target.value);
-  onDraftMediaChange = (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!/^image\/|^video\//.test(file.type)) { this.setState({ modalMediaError: 'Please choose an image or video file.' }); return; }
-    if (file.size > 5 * 1024 * 1024) { this.setState({ modalMediaError: 'That file is too large — please use something under 5MB.' }); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.setState(s => {
-        if (!s.modal) return null;
-        return {
-          modal: { ...s.modal, mediaDataUrl: reader.result, mediaType: file.type.startsWith('video') ? 'video' : 'image', mediaName: file.name },
-          modalMediaError: '',
-        };
-      });
-    };
-    reader.readAsDataURL(file);
+  onDraftMediaChange = async (e) => {
+    const input = e.target;
+    const files = Array.from(input.files || []);
+    input.value = ''; // lets the same file be picked again after removing it
+    if (!files.length) return;
+    const fail = (msg) => this.setState({ modalMediaError: msg });
+    const current = (this.state.modal && this.state.modal.media) || [];
+    if (current.length + files.length > MEDIA_MAX_FILES) {
+      fail('You can attach up to ' + MEDIA_MAX_FILES + ' files per post (this one already has ' + current.length + ').');
+      return;
+    }
+    let total = current.reduce((n, it) => n + dataUrlBytes(it.dataUrl), 0);
+    for (const f of files) {
+      if (!/^image\/|^video\//.test(f.type)) { fail('"' + f.name + '" isn\'t an image or video, so it can\'t be attached.'); return; }
+      if (f.size > MEDIA_MAX_FILE_BYTES) { fail('"' + f.name + '" is too large — please use files under 5MB each.'); return; }
+      total += f.size;
+    }
+    if (total > MEDIA_MAX_TOTAL_BYTES) { fail('Those files add up to more than 15MB for one post. Remove a few or use smaller ones.'); return; }
+    const readOne = (f) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ dataUrl: reader.result, type: f.type.startsWith('video') ? 'video' : 'image', name: f.name });
+      reader.onerror = () => reject(new Error('Couldn\'t read "' + f.name + '".'));
+      reader.readAsDataURL(f);
+    });
+    try {
+      const added = await Promise.all(files.map(readOne));
+      this.setState(s => s.modal ? { modal: { ...s.modal, media: (s.modal.media || []).concat(added) }, modalMediaError: '' } : null);
+    } catch (err) {
+      fail(err.message || 'Couldn\'t read one of those files.');
+    }
   };
-  removeDraftMedia = () => this.setState(s => ({ modal: { ...s.modal, mediaDataUrl: null, mediaType: null, mediaName: null } }));
+  removeDraftMediaAt = (i) => this.setState(s => s.modal ? { modal: { ...s.modal, media: (s.modal.media || []).filter((_, j) => j !== i) }, modalMediaError: '' } : null);
   saveDraft = async () => {
-    const m = this.state.modal;
+    let m = this.state.modal;
     if (!m || !m.title.trim() || !m.statuses.length) return;
+    let list = m.media || [];
+    if (m.platforms.includes('instagram')) {
+      const fail = (msg) => this.setState({ modalMediaError: msg });
+      if (!list.length || list.some(it => it.type !== 'image')) {
+        fail(list.length ? 'Instagram posts can only use photos (video isn\'t supported for Instagram yet). Remove the video, or turn Instagram off for this post.' : 'Instagram posts need an image. Add a photo, or turn Instagram off for this post.');
+        return;
+      }
+      if ((m.caption || '').length > IG_CAPTION_MAX) {
+        fail('Instagram captions can be at most ' + IG_CAPTION_MAX + ' characters. This one is ' + m.caption.length + '.');
+        return;
+      }
+      try {
+        const prepared = [];
+        for (let i = 0; i < list.length; i++) {
+          try {
+            prepared.push({ ...list[i], dataUrl: await prepareInstagramImage(list[i].dataUrl) });
+          } catch (e) {
+            throw new Error(list.length > 1 ? 'Image ' + (i + 1) + ' (' + (list[i].name || 'unnamed') + '): ' + (e.message || 'can\'t be used for Instagram.') : e.message);
+          }
+        }
+        list = prepared;
+      } catch (e) {
+        fail(e.message || 'That image can\'t be used for Instagram.');
+        return;
+      }
+      this.setState({ modalMediaError: '' });
+    }
+    m = { ...withMediaFields(m, list), media: list };
     const row = postToRow(m.clientId, m);
     if (m.editingId) {
       const existing = this.state.posts.find(p => p.id === m.editingId);
@@ -1329,8 +1506,16 @@ class Component extends DCLogic {
     if (error) return;
     this.setState(s => ({ posts: s.posts.map(p => p.id === id ? { ...p, statuses: transitionStatuses(postStatuses(p), 'scheduled', ['needs-approval', 'changes-requested']) } : p) }));
   };
-  openView = (post) => this.setState({ viewPostId: post.id, lightboxOpen: false });
-  closeView = () => this.setState({ viewPostId: null, lightboxOpen: false });
+  openView = (post) => this.setState({ viewPostId: post.id, lightboxOpen: false, viewMediaIdx: 0 });
+  closeView = () => this.setState({ viewPostId: null, lightboxOpen: false, viewMediaIdx: 0 });
+  setViewMedia = (i) => this.setState({ viewMediaIdx: i });
+  stepViewMedia = (d) => this.setState(s => {
+    const p = s.posts.find(x => x.id === s.viewPostId);
+    const n = mediaList(p).length;
+    return n ? { viewMediaIdx: (((s.viewMediaIdx || 0) + d) % n + n) % n } : null;
+  });
+  prevViewMedia = () => this.stepViewMedia(-1);
+  nextViewMedia = () => this.stepViewMedia(1);
   openLightbox = () => this.setState({ lightboxOpen: true });
   closeLightbox = () => this.setState({ lightboxOpen: false });
   onLightboxBackdropClick = (e) => { e.stopPropagation(); this.closeLightbox(); };
@@ -1384,6 +1569,7 @@ class Component extends DCLogic {
     const isChecking = this.state.checkingId === p.id;
     const canEdit = this.isAdmin || this.isEditor;
     const hasMedia = !!p.mediaDataUrl;
+    const mediaExtraCount = hasMedia && Array.isArray(p.mediaExtra) ? p.mediaExtra.length : 0;
     return {
       ...p,
       platforms: plats,
@@ -1396,6 +1582,9 @@ class Component extends DCLogic {
       mediaIsImage: p.mediaType === 'image',
       mediaIsVideo: p.mediaType === 'video',
       mediaDataUrl: p.mediaDataUrl || '',
+      hasMoreMedia: mediaExtraCount > 0,
+      moreMediaLabel: '+' + mediaExtraCount,
+      moreMediaTitle: (mediaExtraCount + 1) + ' attachments',
       hasCaption: !!(p.caption && p.caption.trim()),
       caption: p.caption || '',
       statuses: statusIds,
@@ -1442,6 +1631,9 @@ class Component extends DCLogic {
     const augmentedAll = visiblePosts.map(p => this.augment(p));
     const viewPostRaw = this.state.viewPostId ? scopedPosts.find(p => p.id === this.state.viewPostId) : null;
     const viewPost = viewPostRaw ? this.augment(viewPostRaw) : null;
+    const viewItems = viewPostRaw ? mediaList(viewPostRaw) : [];
+    const viewIdx = viewItems.length ? Math.min(this.state.viewMediaIdx || 0, viewItems.length - 1) : 0;
+    const viewItem = viewItems[viewIdx] || null;
 
     const viewTabDefs = [
       { id: 'overview', label: 'Overview', icon: 'ph-squares-four' },
@@ -1557,6 +1749,7 @@ class Component extends DCLogic {
 
     const modal = this.state.modal;
     const modalOpen = !!modal;
+    const draftMedia = (modal && modal.media) || [];
     const platformOptions = modal ? PLATFORM_ORDER.map(id => {
       const meta = PLATFORM_META[id];
       const active = modal.platforms.includes(id);
@@ -1696,14 +1889,17 @@ class Component extends DCLogic {
       draftTitle: modal ? modal.title : '',
       draftCaption: modal ? modal.caption : '',
       onDraftCaptionChange: this.onDraftCaptionChange,
-      draftMediaDataUrl: modal ? modal.mediaDataUrl : null,
-      draftMediaName: modal ? modal.mediaName : null,
-      hasDraftMedia: !!(modal && modal.mediaDataUrl),
-      draftMediaIsImage: !!(modal && modal.mediaType === 'image'),
-      draftMediaIsVideo: !!(modal && modal.mediaType === 'video'),
-      draftMediaExpiredNote: !!(modal && !modal.mediaDataUrl && modal.mediaExpired),
+      draftMediaItems: draftMedia.map((it, i) => ({
+        dataUrl: it.dataUrl,
+        name: it.name,
+        isImage: it.type === 'image',
+        isVideo: it.type === 'video',
+        onRemove: () => this.removeDraftMediaAt(i),
+      })),
+      hasDraftMedia: draftMedia.length > 0,
+      draftMediaCountLabel: draftMedia.length + ' of ' + MEDIA_MAX_FILES + ' attached',
+      draftMediaExpiredNote: !!(modal && !draftMedia.length && modal.mediaExpired),
       onDraftMediaChange: this.onDraftMediaChange,
-      removeDraftMedia: this.removeDraftMedia,
       modalMediaError: this.state.modalMediaError,
       draftPillar: modal ? modal.pillar : '',
       draftAssignee: modal ? modal.assignee : '',
@@ -1767,10 +1963,21 @@ class Component extends DCLogic {
       viewPostTime12: viewPost ? viewPost.time12 : '',
       viewPostStatusChips: viewPost ? viewPost.statusChips : [],
       viewPostHasMedia: viewPost ? viewPost.hasMedia : false,
-      viewPostMediaIsImage: viewPost ? viewPost.mediaIsImage : false,
-      viewPostMediaIsVideo: viewPost ? viewPost.mediaIsVideo : false,
-      viewPostMediaDataUrl: viewPost ? viewPost.mediaDataUrl : '',
-      viewPostMediaName: viewPost ? (viewPost.mediaName || (viewPost.mediaIsVideo ? 'post-video' : 'post-image')) : '',
+      viewPostMediaIsImage: !!(viewItem && viewItem.type === 'image'),
+      viewPostMediaIsVideo: !!(viewItem && viewItem.type === 'video'),
+      viewPostMediaDataUrl: viewItem ? viewItem.dataUrl : '',
+      viewPostMediaName: viewItem ? (viewItem.name || (viewItem.type === 'video' ? 'post-video' : 'post-image')) : '',
+      viewPostHasManyMedia: viewItems.length > 1,
+      viewPostMediaCountLabel: viewItems.length > 1 ? (viewIdx + 1) + ' / ' + viewItems.length : '',
+      viewPostMediaThumbs: viewItems.map((it, i) => ({
+        dataUrl: it.dataUrl,
+        isImage: it.type === 'image',
+        isVideo: it.type === 'video',
+        borderStyle: i === viewIdx ? 'border:2px solid var(--color-accent);' : 'border:2px solid transparent;',
+        onPick: () => this.setViewMedia(i),
+      })),
+      prevViewMedia: this.prevViewMedia,
+      nextViewMedia: this.nextViewMedia,
       viewPostMediaExpired: viewPost ? viewPost.mediaExpired : false,
       viewPostLightboxOpen: !!viewPost && this.state.lightboxOpen,
       openLightbox: this.openLightbox,
@@ -1784,6 +1991,10 @@ class Component extends DCLogic {
       viewPostClientNote: viewPost ? viewPost.clientNote : '',
       viewPostCanApprove: viewPost ? viewPost.canApprove : false,
       viewPostCanRequestChanges: viewPost ? viewPost.canRequestChanges : false,
+      viewPostResults: platformResultRows(viewPost),
+      viewPostHasResults: platformResultRows(viewPost).length > 0,
+      editPostResults: platformResultRows(modal && modal.editingId ? scopedPosts.find(p => p.id === modal.editingId) : null),
+      editPostHasResults: platformResultRows(modal && modal.editingId ? scopedPosts.find(p => p.id === modal.editingId) : null).length > 0,
       shareButtonLabel: this.state.shareCopied ? 'Link copied' : 'Share link',
       shareButtonIcon: this.state.shareCopied ? 'ph-check' : 'ph-link',
       viewPostOnShare: viewPost ? (() => this.sharePost(viewPost.id)) : undefined,
